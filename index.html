@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIRD Quest - La Forge des Rebelles Numériques</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header avec navigation -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-left">
+                <h1 class="logo">
+                    <span class="logo-icon">🛡️</span>
+                    <span>NIRD Quest</span>
+                </h1>
+                <p class="tagline">La Forge des Rebelles Numériques</p>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-view="dashboard">
+                    <span>📊</span> Tableau de Bord
+                </button>
+                <button class="nav-btn" data-view="quests">
+                    <span>⚔️</span> Quêtes
+                </button>
+                <button class="nav-btn" data-view="simulator">
+                    <span>🌍</span> Simulateur
+                </button>
+                <button class="nav-btn" data-view="community">
+                    <span>👥</span> Communauté
+                </button>
+                <button class="nav-btn" data-view="forge">
+                    <span>🔨</span> La Forge
+                </button>
+            </nav>
+            <div class="user-profile">
+                <div class="user-stats">
+                    <div class="stat">
+                        <span class="stat-icon">⭐</span>
+                        <span class="stat-value" id="user-xp">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">🏆</span>
+                        <span class="stat-value" id="user-level">1</span>
+                    </div>
+                </div>
+                <!-- Theme Toggle -->
+                <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Changer de thème">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <!-- Notifications -->
+                <div class="notification-container" style="position: relative; margin-left: 15px;">
+                    <div class="notification-bell" onclick="toggleNotifications()" title="Notifications">
+                        🔔
+                        <span class="notification-badge" id="notification-badge" style="display: none;">0</span>
+                    </div>
+                    <div class="notification-panel" id="notification-panel" style="display: none;">
+                        <div class="notification-header">
+                            <h4>Notifications</h4>
+                            <button class="btn-link" onclick="markAllNotificationsRead()">Tout marquer comme lu</button>
+                        </div>
+                        <div class="notification-list" id="notification-list">
+                            <div class="notification-empty">Aucune notification</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-avatar" id="user-avatar" onclick="showProfileModal()" style="cursor: pointer;" title="Cliquez pour voir votre profil">🧑‍💻</div>
+                <button class="btn btn-sm btn-secondary" id="auth-button" onclick="showAuthModal()" style="margin-left: 10px;">Connexion</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Vue : Tableau de Bord -->
+    <section id="view-dashboard" class="view active">
+        <div class="container">
+            <div class="welcome-banner">
+                <h2>Bienvenue, Rebelle ! 🛡️</h2>
+                <p>Construis ton établissement résistant et libère-toi de l'Empire des Big Tech</p>
+
+                <!-- Daily Streak Display -->
+                <div class="streak-display" id="streak-display">
+                    <div class="streak-icon">🔥</div>
+                    <div class="streak-info">
+                        <div class="streak-number" id="streak-count">0</div>
+                        <div class="streak-label">jours consécutifs</div>
+                    </div>
+                    <div class="streak-message" id="streak-message">Connecte-toi chaque jour pour maintenir ta série!</div>
+                </div>
+            </div>
+
+            <!-- Stats principales -->
+            <div class="dashboard-grid">
+                <!-- Progression -->
+                <div class="card card-large">
+                    <div class="card-header">
+                        <h3>📈 Ta Progression</h3>
+                        <div class="level-badge">Niveau <span id="level-display">1</span></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="xp-progress" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-text">
+                                <span id="xp-current">0</span> / <span id="xp-needed">100</span> XP
+                            </div>
+                        </div>
+
+                        <div class="achievement-showcase">
+                            <h4>🏅 Derniers Badges Débloqués</h4>
+                            <div class="badges-grid" id="recent-badges">
+                                <div class="badge-slot empty">?</div>
+                                <div class="badge-slot empty">?</div>
+                                <div class="badge-slot empty">?</div>
+                            </div>
+                        </div>
+
+                        <!-- XP Progression Chart -->
+                        <div class="chart-container" style="margin-top: 20px;">
+                            <h4>📊 Progression XP (7 derniers jours)</h4>
+                            <canvas id="xp-chart" style="max-height: 200px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Impact Écologique -->
+                <div class="card card-impact">
+                    <div class="card-header">
+                        <h3>🌱 Ton Impact</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="impact-stat">
+                            <div class="impact-icon">💚</div>
+                            <div class="impact-details">
+                                <div class="impact-value" id="co2-saved">0 kg</div>
+                                <div class="impact-label">CO₂ économisé</div>
+                            </div>
+                        </div>
+                        <div class="impact-stat">
+                            <div class="impact-icon">💰</div>
+                            <div class="impact-details">
+                                <div class="impact-value" id="money-saved">0 €</div>
+                                <div class="impact-label">Économies réalisées</div>
+                            </div>
+                        </div>
+                        <div class="impact-stat">
+                            <div class="impact-icon">💻</div>
+                            <div class="impact-details">
+                                <div class="impact-value" id="devices-saved">0</div>
+                                <div class="impact-label">Appareils sauvés</div>
+                            </div>
+                        </div>
+
+                        <!-- Impact Chart -->
+                        <div class="chart-container" style="margin-top: 20px;">
+                            <h4>📊 Évolution de l'impact</h4>
+                            <canvas id="impact-chart" style="max-height: 200px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quête du Jour -->
+                <div class="card card-quest-daily">
+                    <div class="card-header">
+                        <h3>⭐ Quête du Jour</h3>
+                        <div class="timer" id="daily-timer">23:45:12</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="quest-preview" id="daily-quest">
+                            <div class="quest-title">🔥 Installer Linux sur 3 machines</div>
+                            <div class="quest-reward">+50 XP • Badge "Pingouin Rebelle"</div>
+                            <button class="btn btn-primary btn-sm" id="daily-start-btn">Commencer →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activités Récentes -->
+                <div class="card card-activity">
+                    <div class="card-header">
+                        <h3>📜 Activités Récentes</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-feed" id="activity-feed">
+                            <div class="activity-item">
+                                <span class="activity-icon">🎉</span>
+                                <span class="activity-text">Bienvenue sur NIRD Quest !</span>
+                                <span class="activity-time">À l'instant</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vue : Quêtes -->
+    <section id="view-quests" class="view">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚔️ Quêtes & Défis</h2>
+                <p>Accomplis des missions pour faire progresser ta résistance numérique</p>
+            </div>
+
+            <div class="quests-tabs">
+                <button class="quest-tab active" data-tab="main">Principales</button>
+                <button class="quest-tab" data-tab="daily">Quotidiennes</button>
+                <button class="quest-tab" data-tab="community">Communautaires</button>
+                <button class="quest-tab" data-tab="completed">Complétées</button>
+            </div>
+
+            <div class="quests-container" id="quests-list">
+                <!-- Quêtes générées dynamiquement -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Vue : Simulateur -->
+    <section id="view-simulator" class="view">
+        <div class="container">
+            <div class="section-header">
+                <h2>🌍 Simulateur d'Impact NIRD</h2>
+                <p>Calcule l'impact écologique et économique de ta transition numérique</p>
+            </div>
+
+            <div class="simulator-grid">
+                <!-- Configuration -->
+                <div class="card card-simulator-config">
+                    <div class="card-header">
+                        <h3>⚙️ Configuration</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group">
+                            <label>🏫 Type d'établissement</label>
+                            <select id="sim-establishment-type">
+                                <option value="elementary">École primaire</option>
+                                <option value="middle">Collège</option>
+                                <option value="high" selected>Lycée</option>
+                                <option value="university">Université</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>💻 Nombre d'ordinateurs</label>
+                            <input type="number" id="sim-computers" value="100" min="1" max="10000">
+                        </div>
+
+                        <div class="input-group">
+                            <label>📅 Âge moyen du parc (années)</label>
+                            <input type="range" id="sim-age" min="1" max="15" value="5">
+                            <span class="range-value" id="sim-age-value">5 ans</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label>🔋 Utilisation quotidienne (heures)</label>
+                            <input type="range" id="sim-usage" min="1" max="24" value="8">
+                            <span class="range-value" id="sim-usage-value">8h</span>
+                        </div>
+
+                        <div class="actions-group">
+                            <h4>Actions NIRD à implémenter :</h4>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="action-linux" checked>
+                                <span>🐧 Migration vers Linux</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="action-sobriete" checked>
+                                <span>💡 Sobriété numérique</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="action-reemploi" checked>
+                                <span>♻️ Réemploi du matériel</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="action-libre">
+                                <span>📦 Logiciels libres</span>
+                            </label>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="sim-calculate">
+                            🚀 Calculer l'Impact
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Résultats -->
+                <div class="card card-simulator-results">
+                    <div class="card-header">
+                        <h3>📊 Résultats de Simulation</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="results-empty" id="results-empty">
+                            <div class="empty-icon">📈</div>
+                            <p>Configure ton établissement et lance la simulation pour voir les résultats !</p>
+                        </div>
+
+                        <div class="results-content hidden" id="results-content">
+                            <div class="result-comparison">
+                                <div class="comparison-side before">
+                                    <h4>❌ Avant NIRD</h4>
+                                    <div class="comparison-stat">
+                                        <span class="stat-label">Coût annuel</span>
+                                        <span class="stat-value" id="cost-before">-</span>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <span class="stat-label">Émissions CO₂/an</span>
+                                        <span class="stat-value" id="co2-before">-</span>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <span class="stat-label">Déchets générés</span>
+                                        <span class="stat-value" id="waste-before">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="comparison-arrow">→</div>
+
+                                <div class="comparison-side after">
+                                    <h4>✅ Avec NIRD</h4>
+                                    <div class="comparison-stat success">
+                                        <span class="stat-label">Coût annuel</span>
+                                        <span class="stat-value" id="cost-after">-</span>
+                                    </div>
+                                    <div class="comparison-stat success">
+                                        <span class="stat-label">Émissions CO₂/an</span>
+                                        <span class="stat-value" id="co2-after">-</span>
+                                    </div>
+                                    <div class="comparison-stat success">
+                                        <span class="stat-label">Déchets générés</span>
+                                        <span class="stat-value" id="waste-after">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="results-summary">
+                                <h4>💰 Économies sur 5 ans</h4>
+                                <div class="summary-grid">
+                                    <div class="summary-item">
+                                        <div class="summary-value" id="savings-money">0 €</div>
+                                        <div class="summary-label">Économies financières</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-value" id="savings-co2">0 kg</div>
+                                        <div class="summary-label">CO₂ évité</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-value" id="savings-devices">0</div>
+                                        <div class="summary-label">Appareils sauvés</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="results-actions">
+                                <button class="btn btn-secondary" id="share-results">
+                                    📤 Partager les résultats
+                                </button>
+                                <button class="btn btn-primary" id="start-transition">
+                                    🚀 Commencer ma transition
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vue : Communauté -->
+    <section id="view-community" class="view">
+        <div class="container">
+            <div class="section-header">
+                <h2>👥 Communauté NIRD</h2>
+                <p>Partage, apprends et collabore avec d'autres rebelles numériques</p>
+            </div>
+
+            <div class="community-grid">
+                <!-- Fil d'actualités -->
+                <div class="card card-feed">
+                    <div class="card-header">
+                        <h3>📰 Actualités & Partages</h3>
+                        <button class="btn btn-sm btn-primary" id="new-post-btn">
+                            ➕ Nouveau post
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="feed-container" id="community-feed">
+                            <!-- Posts générés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classement -->
+                <div class="card card-leaderboard">
+                    <div class="card-header">
+                        <h3>🏆 Classement</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="leaderboard-list" id="leaderboard">
+                            <!-- Classement généré dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Défis Communautaires -->
+                <div class="card card-challenges">
+                    <div class="card-header">
+                        <h3>🎯 Défis Communautaires</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="challenges-list" id="community-challenges">
+                            <!-- Défis générés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vue : La Forge -->
+    <section id="view-forge" class="view">
+        <div class="container">
+            <div class="section-header">
+                <h2>🔨 La Forge - Ressources Partagées</h2>
+                <p>Explore et contribue aux ressources open source de la communauté NIRD</p>
+            </div>
+
+            <div class="forge-categories">
+                <button class="category-btn active" data-category="all">
+                    Tout
+                </button>
+                <button class="category-btn" data-category="guides">
+                    📚 Guides
+                </button>
+                <button class="category-btn" data-category="tools">
+                    🛠️ Outils
+                </button>
+                <button class="category-btn" data-category="configs">
+                    ⚙️ Configurations
+                </button>
+                <button class="category-btn" data-category="scripts">
+                    💻 Scripts
+                </button>
+            </div>
+
+            <div class="forge-grid" id="forge-resources">
+                <!-- Ressources générées dynamiquement -->
+            </div>
+
+            <div class="forge-contribute">
+                <div class="contribute-banner">
+                    <h3>✨ Contribue à La Forge !</h3>
+                    <p>Partage tes propres outils, guides et solutions avec la communauté</p>
+                    <button class="btn btn-primary" id="contribute-btn">
+                        ➕ Ajouter une ressource
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal : Nouvelle Quête -->
+    <div id="quest-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Nouvelle Quête</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="quest-modal-body">
+                <!-- Contenu de la quête -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal : Nouveau Post Communautaire -->
+    <div id="post-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Nouveau Post</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="post-content" placeholder="Partage ton expérience, une astuce, un succès..."></textarea>
+                <div class="post-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="post-solution">
+                        <span>💡 Marquer comme solution</span>
+                    </label>
+                </div>
+                <button class="btn btn-primary btn-block" id="submit-post">Publier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profile-modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 Mon Profil</h3>
+                <button class="modal-close" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-grid">
+                    <!-- Avatar Selection -->
+                    <div class="profile-section">
+                        <h4>🎭 Choisir un avatar</h4>
+                        <div class="avatar-selector" id="avatar-selector">
+                            <div class="avatar-option" data-avatar="🧑‍💻">🧑‍💻</div>
+                            <div class="avatar-option" data-avatar="👨‍💼">👨‍💼</div>
+                            <div class="avatar-option" data-avatar="👩‍💼">👩‍💼</div>
+                            <div class="avatar-option" data-avatar="🧑‍🎓">🧑‍🎓</div>
+                            <div class="avatar-option" data-avatar="👨‍🔬">👨‍🔬</div>
+                            <div class="avatar-option" data-avatar="👩‍🔬">👩‍🔬</div>
+                            <div class="avatar-option" data-avatar="🧙">🧙</div>
+                            <div class="avatar-option" data-avatar="🧙‍♀️">🧙‍♀️</div>
+                            <div class="avatar-option" data-avatar="🦸">🦸</div>
+                            <div class="avatar-option" data-avatar="🦸‍♀️">🦸‍♀️</div>
+                            <div class="avatar-option" data-avatar="🥷">🥷</div>
+                            <div class="avatar-option" data-avatar="👽">👽</div>
+                            <div class="avatar-option" data-avatar="🤖">🤖</div>
+                            <div class="avatar-option" data-avatar="👾">👾</div>
+                            <div class="avatar-option" data-avatar="🐧">🐧</div>
+                            <div class="avatar-option" data-avatar="🦊">🦊</div>
+                        </div>
+                        <button class="btn btn-primary btn-block" id="save-avatar-btn" style="margin-top: 15px;">
+                            💾 Sauvegarder l'avatar
+                        </button>
+                    </div>
+
+                    <!-- User Stats -->
+                    <div class="profile-section">
+                        <h4>📊 Mes Statistiques</h4>
+                        <div class="profile-stats">
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">👤</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Nom d'utilisateur</div>
+                                    <div class="profile-stat-value" id="profile-username">-</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">📧</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Email</div>
+                                    <div class="profile-stat-value" id="profile-email">-</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">⭐</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Points XP</div>
+                                    <div class="profile-stat-value" id="profile-xp">0</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">🏆</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Niveau</div>
+                                    <div class="profile-stat-value" id="profile-level">1</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">✅</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Quêtes complétées</div>
+                                    <div class="profile-stat-value" id="profile-quests">0</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">🏅</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Badges gagnés</div>
+                                    <div class="profile-stat-value" id="profile-badges">0</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">📅</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Membre depuis</div>
+                                    <div class="profile-stat-value" id="profile-member-since">-</div>
+                                </div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-icon">🕐</div>
+                                <div class="profile-stat-details">
+                                    <div class="profile-stat-label">Dernière connexion</div>
+                                    <div class="profile-stat-value" id="profile-last-login">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Impact Stats -->
+                    <div class="profile-section">
+                        <h4>🌱 Mon Impact Écologique</h4>
+                        <div class="profile-impact">
+                            <div class="profile-impact-item">
+                                <div class="profile-impact-icon">💚</div>
+                                <div class="profile-impact-details">
+                                    <div class="profile-impact-value" id="profile-co2">0 kg</div>
+                                    <div class="profile-impact-label">CO₂ économisé</div>
+                                </div>
+                            </div>
+                            <div class="profile-impact-item">
+                                <div class="profile-impact-icon">💰</div>
+                                <div class="profile-impact-details">
+                                    <div class="profile-impact-value" id="profile-money">0 €</div>
+                                    <div class="profile-impact-label">Économies réalisées</div>
+                                </div>
+                            </div>
+                            <div class="profile-impact-item">
+                                <div class="profile-impact-icon">💻</div>
+                                <div class="profile-impact-details">
+                                    <div class="profile-impact-value" id="profile-devices">0</div>
+                                    <div class="profile-impact-label">Appareils sauvés</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="auth-modal-title">Connexion</h3>
+                <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="login-form">
+                    <div class="input-group">
+                        <label>Nom d'utilisateur ou email</label>
+                        <input type="text" id="login-username" placeholder="Nom d'utilisateur">
+                    </div>
+                    <div class="input-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="login-password" placeholder="Mot de passe">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="handleLogin()">Se connecter</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Pas encore de compte ?
+                        <a href="#" onclick="switchToRegister(); return false;" style="color: var(--accent)">S'inscrire</a>
+                    </p>
+                </div>
+
+                <div id="register-form" class="hidden">
+                    <div class="input-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="register-username" placeholder="Choisis un nom d'utilisateur">
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" placeholder="ton.email@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="register-password" placeholder="Minimum 6 caractères">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="handleRegister()">S'inscrire</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Déjà un compte ?
+                        <a href="#" onclick="switchToLogin(); return false;" style="color: var(--accent)">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Loading Spinner -->
+    <div class="loading-overlay" id="loading-overlay" style="display: none;">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <p class="loading-text">Chargement...</p>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
